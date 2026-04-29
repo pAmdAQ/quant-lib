@@ -4,13 +4,6 @@ import math
 
 import pytest
 
-from quant_lib.costs.ashares import AShareCostModel
-
-
-@pytest.fixture
-def cost_model():
-    return AShareCostModel()
-
 
 class TestBuyCost:
     def test_buy_has_no_stamp_tax(self, cost_model):

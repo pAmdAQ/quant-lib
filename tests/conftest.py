@@ -3,6 +3,13 @@
 import pandas as pd
 import pytest
 
+from quant_lib.costs.ashares import AShareCostModel
+
+
+@pytest.fixture
+def cost_model():
+    return AShareCostModel()
+
 
 @pytest.fixture
 def sample_date() -> str:
