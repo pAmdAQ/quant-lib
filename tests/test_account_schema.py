@@ -88,8 +88,8 @@ class TestDailyNavDDL:
 
 
 class TestAllCreateDDL:
-    def test_returns_list_of_four_ddl_strings(self):
+    def test_returns_list_of_five_ddl_strings(self):
         assert isinstance(sch.ALL_CREATE, list)
-        assert len(sch.ALL_CREATE) == 4
+        assert len(sch.ALL_CREATE) == 5
         for ddl in sch.ALL_CREATE:
             assert isinstance(ddl, str)

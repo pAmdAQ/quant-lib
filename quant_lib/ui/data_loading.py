@@ -1,7 +1,11 @@
 """Data loading functions for UI pages. All dependencies injected for testability."""
 
+import json
+import sqlite3
+
 import pandas as pd
 
+from quant_lib.account.schema import CREATE_BACKTEST_HISTORY
 from quant_lib.engine.backtest_engine import BacktestEngine
 from quant_lib.engine.signal_generator import SignalGenerator
 
@@ -82,3 +86,23 @@ def load_signal_data(
         universe=universe,
         current_positions=positions,
     )
+
+
+def save_backtest_history(
+    db_path: str,
+    factor_name: str,
+    start_date: str,
+    end_date: str,
+    top_n: int,
+    metrics: dict,
+    trade_count: int,
+) -> None:
+    con = sqlite3.connect(db_path)
+    con.execute(CREATE_BACKTEST_HISTORY)
+    con.execute(
+        "INSERT INTO backtest_history (factor_name, start_date, end_date, top_n, metrics, trade_count) "
+        "VALUES (?, ?, ?, ?, ?, ?)",
+        [factor_name, start_date, end_date, top_n, json.dumps(metrics), trade_count],
+    )
+    con.commit()
+    con.close()

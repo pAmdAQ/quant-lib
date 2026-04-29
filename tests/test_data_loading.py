@@ -123,3 +123,47 @@ class TestLoadSignalData:
             top_n=5,
         )
         assert len(signals) == 0
+
+
+class TestSaveBacktestHistory:
+    def test_saves_metrics_to_db(self, tmp_path):
+        import sqlite3
+        from quant_lib.ui.data_loading import save_backtest_history
+
+        db_path = str(tmp_path / "test_account.sqlite")
+        save_backtest_history(
+            db_path=db_path,
+            factor_name="test_factor",
+            start_date="2024-01-01",
+            end_date="2024-06-30",
+            top_n=10,
+            metrics={"cagr": 0.15, "sharpe_ratio": 1.2, "max_drawdown": -0.08},
+            trade_count=42,
+        )
+
+        con = sqlite3.connect(db_path)
+        rows = con.execute("SELECT * FROM backtest_history").fetchall()
+        con.close()
+        assert len(rows) == 1
+        assert rows[0][2] == "test_factor"  # factor_name column
+
+    def test_saves_multiple_runs(self, tmp_path):
+        import sqlite3
+        from quant_lib.ui.data_loading import save_backtest_history
+
+        db_path = str(tmp_path / "test_account.sqlite")
+        for i in range(3):
+            save_backtest_history(
+                db_path=db_path,
+                factor_name=f"factor_{i}",
+                start_date="2024-01-01",
+                end_date="2024-06-30",
+                top_n=10,
+                metrics={"cagr": 0.1 * i},
+                trade_count=i * 10,
+            )
+
+        con = sqlite3.connect(db_path)
+        rows = con.execute("SELECT * FROM backtest_history").fetchall()
+        con.close()
+        assert len(rows) == 3
