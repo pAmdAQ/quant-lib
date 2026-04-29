@@ -27,6 +27,22 @@ A local-first, daily-frequency quantitative trading platform for A-shares. The s
 4. **Simulator**: Build a SQLite-backed portfolio manager with daily settlement logic.
 5. **Dashboard**: A Streamlit UI showing NAV curve and tomorrow's Buy/Sell signals.
 
+## Development Progress
+- [x] Phase 1: Data pipeline (DuckDB schema, DataManager, ingest)
+- [x] Phase 2: Factor engine, backtest engine, account manager, costs, performance metrics
+- [x] Phase 3: Streamlit UI (dashboard, factor backtest, signal view)
+- [ ] Phase 4: Data downloader (akshare → DuckDB), data management UI page
+- [ ] Phase 5: Factor builder UI (simplified param-based), backtest history
+
+## Context Compression Protocol
+When the session context is compressed, write the following to a memory file before compression is lost:
+1. **Active branch/worktree** — which branch/worktree is being worked on
+2. **Task progress** — completed tasks vs. remaining, referencing plan steps
+3. **Last test results** — pass/fail counts and any failing test names
+4. **Uncommitted changes** — brief description of staged/unstaged diffs
+5. **Blockers / open questions** — anything unresolved that needs attention
+6. **Key decisions made** — design choices and their rationale (why, not just what)
+
 ## Guidelines
 - Prioritize `DuckDB` for high-performance time-series queries.
 - Ensure all datetime objects are timezone-naive (Asia/Shanghai context).
