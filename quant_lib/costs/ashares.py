@@ -15,7 +15,7 @@ class AShareCostModel:
             "slippage": SLIPPAGE_RATE,
             "executed_price": executed_price,
             "gross_amount": gross_amount,
-            "net_amount": gross_amount + commission,
+            "net_amount": executed_price * quantity + commission,
         }
 
     def compute_sell_cost(self, price: float, quantity: int) -> dict:
@@ -29,7 +29,7 @@ class AShareCostModel:
             "slippage": SLIPPAGE_RATE,
             "executed_price": executed_price,
             "gross_amount": gross_amount,
-            "net_amount": gross_amount - commission - stamp_tax,
+            "net_amount": executed_price * quantity - commission - stamp_tax,
         }
 
     def estimate_total_cost(self, price: float, quantity: int, action: str) -> float:

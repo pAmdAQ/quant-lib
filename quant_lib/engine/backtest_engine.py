@@ -21,6 +21,7 @@ class BacktestEngine:
         self.executor = executor
         self.cost_model = AShareCostModel()
         self.constraints = Constraints()
+        self.db_path = db_path
 
     def run(
         self,
@@ -32,7 +33,7 @@ class BacktestEngine:
         max_weight: float = DEFAULT_MAX_WEIGHT,
     ) -> dict:
         account = AccountManager(
-            db_path=":memory:",
+            db_path=self.db_path,
             cost_model=self.cost_model,
             initial_capital=initial_capital,
         )

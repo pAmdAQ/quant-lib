@@ -146,6 +146,19 @@ class TestReset:
         assert account.get_account_state()["cash"] == 1_000_000.0
 
 
+class TestAddToExistingPosition:
+    def test_total_asset_includes_all_shares_after_adding(self, account):
+        """Buying more of held stock must count old + new shares in total_asset."""
+        account.execute_trade("2024-06-15", "000001", "BUY", 10.0, 500)
+        account.execute_trade("2024-06-16", "000001", "BUY", 12.0, 500)
+
+        state = account.get_account_state()
+        positions = account.get_positions()
+        stock_value = positions["market_value"].sum()
+        expected_total = state["cash"] + stock_value
+        assert math.isclose(state["total_asset"], expected_total, rel_tol=1e-9)
+
+
 class TestEdgeCases:
     def test_get_positions_when_empty(self, account):
         positions = account.get_positions()

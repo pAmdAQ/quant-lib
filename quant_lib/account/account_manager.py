@@ -98,9 +98,10 @@ class AccountManager:
                 (symbol, quantity, price, price, price * quantity, date),
             )
 
+        stock_value = self._total_stock_value()
         self.con.execute(
             "UPDATE account_state SET cash=?, total_asset=? WHERE id=1",
-            (new_cash, new_cash + price * quantity),
+            (new_cash, new_cash + stock_value),
         )
 
         trade_id = self._record_trade(date, symbol, "BUY", price, quantity, cost,

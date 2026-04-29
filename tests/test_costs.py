@@ -51,6 +51,23 @@ class TestSellCost:
         assert result["net_amount"] < result["gross_amount"]
 
 
+class TestSlippageAppliedToNetAmount:
+    def test_buy_net_amount_includes_slippage(self, cost_model):
+        """Slippage increases executed price, so net_amount > gross_amount + commission."""
+        price, qty = 100.0, 500
+        result = cost_model.compute_buy_cost(price, qty)
+        # net_amount must equal executed_price * qty + commission
+        expected_net = result["executed_price"] * qty + result["commission"]
+        assert math.isclose(result["net_amount"], expected_net, rel_tol=1e-9)
+
+    def test_sell_net_amount_includes_slippage(self, cost_model):
+        """Slippage decreases proceeds, so net_amount < gross_amount - commission - stamp_tax."""
+        price, qty = 100.0, 500
+        result = cost_model.compute_sell_cost(price, qty)
+        expected_net = result["executed_price"] * qty - result["commission"] - result["stamp_tax"]
+        assert math.isclose(result["net_amount"], expected_net, rel_tol=1e-9)
+
+
 class TestEstimateTotalCost:
     def test_returns_total_fees_for_buy(self, cost_model):
         total = cost_model.estimate_total_cost(10.0, 1000, "BUY")

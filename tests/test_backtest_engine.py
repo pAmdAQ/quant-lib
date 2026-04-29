@@ -160,7 +160,7 @@ class TestBacktestEngine:
         assert len(positions) <= 1
 
     def test_uses_file_based_db(self, dm_with_data, registry_with_factor, executor, tmp_path):
-        """Backtest with file-based DB to allow separate connections."""
+        """Backtest with file-based DB persists results to the given path."""
         db_path = str(tmp_path / "backtest.sqlite")
         engine = BacktestEngine(
             data_manager=dm_with_data,
@@ -176,3 +176,7 @@ class TestBacktestEngine:
             initial_capital=1_000_000.0,
         )
         assert len(result["nav_series"]) > 0
+        # Verify the file-based DB was actually used (not :memory:)
+        import os
+        assert os.path.exists(db_path)
+        assert os.path.getsize(db_path) > 0
