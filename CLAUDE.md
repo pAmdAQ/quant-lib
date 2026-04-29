@@ -1,49 +1,35 @@
-# CLAUDE.md — quant-lib work spec
+# A-Share Quantitative System (MVP+)
 
-## Project
+## Context
+A local-first, daily-frequency quantitative trading platform for A-shares. The system enables factor research, historical backtesting, and daily paper trading signal generation.
 
-`quant-lib` — a quantitative trading backtesting library. Focus: strategy backtesting engine, signal generation, slippage/commission modeling, and performance analysis.
+## Technical Stack
+- **Data**: AkShare (Source), DuckDB (OLAP Storage)
+- **Engine**: Pandas/VectorBT (Vectorized Computing)
+- **Account**: SQLite (Portfolio & Trade Logs)
+- **UI**: Streamlit (Web Dashboard)
 
-## Environment
+## Project Structure
+- `/data`: DuckDB files & local parquet cache.
+- `/factors`: Python scripts for factor logic (LLM-injectable).
+- `/core`: Data manager, Backtest engine, Account tracker.
+- `/ui`: Streamlit pages.
 
-- **Language**: Python 3.10+
-- **Package manager**: pip / venv
-- **No external build tools unless specified**
+## Key Design Principles
+1. **Factor Decoupling**: Factors must be pure functions: `(df: pd.DataFrame) -> pd.Series`.
+2. **Backtest Reality**: Include 0.13% slippage/tax. Handle ST, suspensions, and limit-up/down.
+3. **Daily Workflow**: Sync data (16:00) -> Compute Factors -> Update Account -> Generate Next-day Signals.
 
-## Code conventions
+## Development Tasks
+1. **Data Sync**: Implement `akshare` daily bars downloader with DuckDB incremental storage.
+2. **Factor Engine**: Create a loader that dynamically executes scripts in `/factors`.
+3. **Backtester**: Implement a vectorized cross-sectional rank-based backtest engine.
+4. **Simulator**: Build a SQLite-backed portfolio manager with daily settlement logic.
+5. **Dashboard**: A Streamlit UI showing NAV curve and tomorrow's Buy/Sell signals.
 
-- Follow PEP 8
-- Type hints on all public APIs
-- Docstrings for public functions (NumPy style)
-- Prefer standard library + numpy/pandas as foundations; pull additional deps only when clearly justified
-- Keep files focused — one responsibility per module
-
-## Workflow
-
-- Make small, incremental commits
-- Each commit should be self-contained and buildable
-- Write tests alongside implementation (pytest)
-- Run tests before declaring work done:
-  `python -m pytest tests/ -v`
-
-## Project structure (to be built incrementally)
-
-```
-quant-lib/
-├── quant_lib/          # package source
-│   ├── __init__.py
-│   ├── engine/         # backtesting engine
-│   ├── signals/        # signal generation
-│   ├── costs/          # slippage & commission
-│   └── performance/    # metrics & reporting
-├── tests/
-├── docs/
-└── examples/
-```
-
-## Rules
-
-- Never modify files outside `quant-lib/`
-- No emoji in code or commit messages
-- Keep it simple — YAGNI
-- Write tests, run tests, then report success
+## Guidelines
+- Prioritize `DuckDB` for high-performance time-series queries.
+- Ensure all datetime objects are timezone-naive (Asia/Shanghai context).
+- Keep code modular for future LLM integration (Function-as-a-Factor).
+- Minimalist UI: Focus on data accuracy over aesthetics.
+- **TDD mandatory**: Tests first, watch them fail, then implement.

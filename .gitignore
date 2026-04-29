@@ -39,5 +39,8 @@ data/*.parquet
 data/*.h5
 !data/sample_*.csv
 
+# Worktrees
+.worktrees/
+
 # Logs
 *.log
