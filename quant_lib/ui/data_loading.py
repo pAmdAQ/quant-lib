@@ -37,13 +37,22 @@ def load_backtest_results(
         executor=executor,
         db_path=db_path,
     )
-    result = engine.run(
-        factor_name=factor_name,
-        start_date=start_date,
-        end_date=end_date,
-        top_n=top_n,
-        initial_capital=initial_capital,
-    )
+    try:
+        result = engine.run(
+            factor_name=factor_name,
+            start_date=start_date,
+            end_date=end_date,
+            top_n=top_n,
+            initial_capital=initial_capital,
+        )
+    except Exception:
+        return {
+            "total_return": 0.0,
+            "cagr": 0.0,
+            "annualized_volatility": 0.0,
+            "sharpe_ratio": 0.0,
+            "max_drawdown": 0.0,
+        }, pd.Series(dtype=float), pd.DataFrame()
     return result["metrics"], result["nav_series"], result["trade_log"]
 
 
